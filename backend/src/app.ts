@@ -1,0 +1,45 @@
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import rateLimit from 'express-rate-limit';
+import swaggerUi from 'swagger-ui-express';
+import { env, VERSION } from './config/env';
+import { errorHandler } from './middleware/error';
+import { audit } from './middleware/audit';
+import { openApiSpec } from './docs/openapi';
+import { authRouter } from './routes/auth';
+import { analyticsRouter } from './routes/analytics';
+import { datasetsRouter } from './routes/datasets';
+import { assistantRouter, agentsRouter, predictionsRouter } from './routes/assistant';
+import { recommendationsRouter, alertsRouter, reportsRouter } from './routes/insights';
+import { teamRouter, settingsRouter, auditRouter } from './routes/teamSettings';
+
+export function createApp() {
+  const app = express();
+  app.use(helmet());
+  app.use(cors({ origin: env.corsOrigin === '*' ? true : env.corsOrigin.split(',') }));
+  app.use(express.json({ limit: '2mb' }));
+  app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 1000, standardHeaders: true, legacyHeaders: false }));
+  app.use('/api/v1/auth', rateLimit({ windowMs: 15 * 60 * 1000, max: 100, standardHeaders: true, legacyHeaders: false }));
+  app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec as any));
+  const v1 = express.Router();
+  v1.get('/health', (_req, res) => res.json({ status: 'ok', version: VERSION }));
+  v1.use(audit);
+  v1.use('/auth', authRouter);
+  v1.use('/analytics', analyticsRouter);
+  v1.use('/datasets', datasetsRouter);
+  v1.use('/assistant', assistantRouter);
+  v1.use('/agents', agentsRouter);
+  v1.use('/predictions', predictionsRouter);
+  v1.use('/recommendations', recommendationsRouter);
+  v1.use('/alerts', alertsRouter);
+  v1.use('/reports', reportsRouter);
+  v1.use('/team', teamRouter);
+  v1.use('/settings', settingsRouter);
+  v1.use('/audit-logs', auditRouter);
+  app.use('/api/v1', v1);
+  app.use((_req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }));
+  app.use(errorHandler);
+  return app;
+}
+export default createApp;
