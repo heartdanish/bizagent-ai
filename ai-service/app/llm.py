@@ -1,7 +1,7 @@
 """Optional LLM rephrasing — never a source of numbers.
 
 The evidence-grounded templated draft is always produced first. If an LLM
-provider is configured (LLM_PROVIDER=ollama|openai-compatible), it may only
+provider is configured (LLM_PROVIDER=ollama|openrouter|openai-compatible), it may only
 rephrase that draft. Every numeric token in the LLM output is validated
 against evidence numbers; on any mismatch, error, or timeout the draft is
 used unchanged. With no LLM configured the service works fully.
@@ -60,8 +60,10 @@ def _call_provider(settings: Settings, prompt: str) -> str:
             {"model": settings.llm_model, "prompt": prompt, "stream": False},
             {}, settings.llm_timeout_seconds)
         return str(data.get("response") or "").strip()
-    if settings.llm_provider == "openai-compatible":
+    if settings.llm_provider in ("openai-compatible", "openrouter"):
         headers = {}
+        if settings.llm_provider == "openrouter":
+            headers["X-Title"] = "BizAgent AI"
         if settings.llm_api_key:
             headers["Authorization"] = f"Bearer {settings.llm_api_key}"
         data = _post_json(

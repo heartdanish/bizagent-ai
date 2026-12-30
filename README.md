@@ -51,7 +51,8 @@ experiment plan is [docs/RESEARCH_PLAN.md](docs/RESEARCH_PLAN.md).
 | Intelligence | `ai-service/` | Python, FastAPI, pandas, scikit-learn, custom agent orchestration |
 
 The AI service works with **no LLM key**: agents produce evidence-grounded templated
-explanations. Optionally set `LLM_PROVIDER=ollama` (local Qwen) or an
+explanations. Optionally set `LLM_PROVIDER=openrouter` (OpenRouter API),
+`LLM_PROVIDER=ollama` (local Qwen) or an
 OpenAI-compatible API in `ai-service/.env`; the LLM may only rephrase the grounded
 draft, and its numbers are validated against the evidence before use.
 
