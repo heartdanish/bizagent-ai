@@ -1,0 +1,12 @@
+[build]
+  base = "frontend"
+  # Install explicitly: not every build path installs dependencies in the base directory.
+  # Dev dependencies are included because TypeScript and Vite are needed to build.
+  command = "npm ci --include=dev && npm run build"
+  publish = "dist"
+
+# Client-side routes (React Router) are all served by index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
