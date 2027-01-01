@@ -1,0 +1,20 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ../..:/workspaces:cached
+    command: sleep infinity
+    depends_on:
+      - mongo
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/bizagent-ai
+  mongo:
+    image: mongo:7
+    volumes:
+      - bizagent-mongo-data:/data/db
+    restart: unless-stopped
+
+volumes:
+  bizagent-mongo-data:
